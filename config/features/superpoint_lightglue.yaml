@@ -1,0 +1,70 @@
+# Feature Detection Configuration for FAST-LIVO2
+
+# Feature type: ORB, DIRECT, LIGHTGLUE, SUPERGLUE, XFEAT
+
+feature_type: "LIGHTGLUE"
+
+# Use hybrid mode (feature detection + direct refinement)
+use_hybrid: true
+
+# ORB detector parameters
+orb:
+  nfeatures: 1500          # Maximum number of features to detect
+  scale_factor: 1.2        # Pyramid decimation ratio
+  nlevels: 8               # Number of pyramid levels
+  edge_threshold: 31       # Edge threshold (pixels from border where features are not detected)
+  first_level: 0           # First level in pyramid (0 = original resolution)
+  WTA_K: 2                 # Number of points for BRIEF descriptor (2, 3, or 4)
+  score_type: 1            # 0 = Harris score, 1 = FAST score
+  patch_size: 31           # Size of patch for BRIEF descriptor
+  fast_threshold: 15       # FAST threshold
+
+# Matching parameters
+matching:
+  hamming_threshold: 60    # For binary descriptors (ORB)
+  l2_threshold: 0.3        # For floating point descriptors (SIFT, SURF)
+  ratio_test: 0.8          # Lowe's ratio te아니st threshold
+  cross_check: true        # Enable cross-check validation 
+
+# LightGlue
+lightglue:
+  extractor_path: "weights/superpoint.onnx"
+  lightglue_path: "weights/lightglue.onnx"
+  extractor_type: "superpoint"
+  device: "cuda"
+  end2end : false
+  border_remove: 4
+  confidence_thresh: 0.03
+  dist_thresh: 4 # 2 to 4 is a good value for LightGlue
+  match_threshold: 0.1f #
+
+# SuperGlue
+superglue:
+  superpoint_path: "weights/superpoint.onnx"
+  superglue_path: "weights/superglue.onnx"
+  device: "cuda"
+  end2end: false
+  # SuperPoint parameters
+  border_remove: 4
+  confidence_thresh: 0.015 # 0.015f to 0.02f is a good range for SuperGlue
+  dist_thresh: 4     # 4 to 8 is a good value for SuperGlue
+  match_threshold: 0.05f #
+
+# XFeat
+xfeat:
+  extractor_path: "weights/xfeat.onnx"
+  matcher_path: "weights/xfeat_matcher.onnx"
+  device: "cuda"
+  border_remove: 4
+  confidence_thresh: -1.0
+  dist_thresh: 10
+  # match_threshold: -1.000
+
+pnp_ransac:
+  enable: true
+  reproj_px: 3.0
+  gate_px: 20.0
+  min_inliers: 12
+
+desc_anchor:
+  strict: true

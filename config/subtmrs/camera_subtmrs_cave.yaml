@@ -1,0 +1,15 @@
+# EquidistantCamera (Kannala-Brandt) least-squares fit of the SubT-MRS cave_intrinsics MEI model
+# (xi=1.5831, gamma=758.3/676.6, radtan k1,k2,p1,p2), residual p50 0.13 px / max 0.5 px over the image
+# circle (r<300 px). The previous file used the MEI gamma as a pinhole focal length (758 vs effective 293.6).
+cam_model: EquidistantCamera
+cam_width: 640
+cam_height: 480
+scale: 1.0
+cam_fx: 293.559866
+cam_fy: 261.939448
+cam_cx: 318.197379
+cam_cy: 239.971901
+k1: 0.01846440
+k2: -0.00071153
+k3: 0.00194178
+k4: -0.00103824

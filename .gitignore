@@ -1,0 +1,13 @@
+# outputs
+Log/
+build/
+res/
+*.csv
+__pycache__/
+.omc/
+# third-party ONNX Runtime checkouts (install it separately, see scripts/install_onnx_runtime.bash)
+onnxruntime/
+scripts/onnxruntime/
+loftr*.onnx
+# model weights are downloaded separately (see README)
+weights/*.onnx
