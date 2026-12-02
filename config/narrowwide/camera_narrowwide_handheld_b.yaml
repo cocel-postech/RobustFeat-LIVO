@@ -1,0 +1,15 @@
+# NarrowWide Handheld B, FLIR Blackfly S (dataset calibration: calibration/handheld-B.txt).
+# Given for 1280x1024 with scale 0.5; the bag images are resized to 640x512 in scripts/prepare_narrowwide_handheld_b.py,
+# so the intrinsics below are the given ones multiplied by 0.5.
+cam_model: Pinhole
+cam_width: 640
+cam_height: 512
+scale: 1.0
+cam_fx: 430.98299
+cam_fy: 432.53395
+cam_cx: 311.167905
+cam_cy: 266.448595
+cam_d0: -0.236696
+cam_d1: 0.082127
+cam_d2: -0.001297
+cam_d3: 0.000168

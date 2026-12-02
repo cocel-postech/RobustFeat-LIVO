@@ -7,7 +7,8 @@
 </div>
 
 <div align="center">
-    <img src="assets/demo.gif" width =60% >
+    <img src="assets/demo.gif" width =80% >
+    <p><i>NarrowWide Handheld-B-01, 188–228 s (×2): FAST-LIVO2 diverges in the stairwell, while the XFeat variant stays on the ground truth. Middle: over- and under-exposed pixels.</i></p>
 </div>
 
 
@@ -24,9 +25,8 @@ It is built on [FAST-LIVO2](https://github.com/hku-mars/FAST-LIVO2) and replaces
 | SuperPoint + SuperGlue | `SUPERGLUE` | `config/features/superpoint_superglue.yaml` |
 | XFeat | `XFEAT` | `config/features/xfeat.yaml` |
 
-- `DIRECT` runs the original FAST-LIVO2 photometric update. 
-- The feature methods additionally use descriptor matching
-with PnP + RANSAC verification, and a stored-frame visual update, applied on every frame, along the direction that the LiDAR constrains least.
+- `DIRECT` runs the original FAST-LIVO2 photometric update.
+- The feature methods select the map points that enter the same photometric update by descriptor matching with PnP + RANSAC verification.
 The LiDAR update and the voxel map settings are the same for every method.
 
 
@@ -78,14 +78,17 @@ The model paths in `config/features/*.yaml` are relative to the package root.
 
 ## 5. Run
 
-The experiments use the Cave01 and Cave02 sequences of the [SubT-MRS](https://superodometry.com/datasets) dataset.
+| Dataset | Sequence | `dataset_cfg` | `camera_cfg` |
+|---|---|---|---|
+| [SubT-MRS](https://superodometry.com/datasets) | Cave01 | `subtmrs/subtmrs_cave01.yaml` | `subtmrs/camera_subtmrs_cave.yaml` |
+| [SubT-MRS](https://superodometry.com/datasets) | Cave02 | `subtmrs/subtmrs_cave02.yaml` | `subtmrs/camera_subtmrs_cave.yaml` |
+| [NarrowWide](https://github.com/cocel-postech/NarrowWide) | Handheld-B-01 | `narrowwide/narrowwide_handheld_b.yaml` | `narrowwide/camera_narrowwide_handheld_b.yaml` |
 
-| Sequence | `dataset_cfg` |
-|---|---|
-| Cave01 | `subtmrs/subtmrs_cave01.yaml` |
-| Cave02 | `subtmrs/subtmrs_cave02.yaml` |
+All paths are relative to `config/`.
 
-Both sequences use `camera_cfg:=subtmrs/camera_subtmrs_cave.yaml`. All paths are relative to `config/`.
+### SubT-MRS
+
+The bags are played as downloaded.
 
 ```bash
 mkdir -p Log/cave2
@@ -99,12 +102,37 @@ roslaunch fast_livo mapping.launch \
 rosbag play --clock --queue=1000000 -d 2 cave02.bag
 ```
 
+### NarrowWide
+
+The bags store the camera as 1280x1024 JPEG (`/camera/image_color/compressed`), while the calibration is given for half resolution.
+Convert each bag once; the script decodes the images, resizes them to 640x512 and copies the LiDAR and IMU messages unchanged:
+
+```bash
+python3 scripts/prepare_narrowwide_handheld_b.py handheld-B-01.bag handheld-B-01_fastlivo.bag
+```
+
+Then run on the converted bag:
+
+```bash
+mkdir -p Log/handheldB01
+
+roslaunch fast_livo mapping.launch \
+    dataset_cfg:=narrowwide/narrowwide_handheld_b.yaml \
+    camera_cfg:=narrowwide/camera_narrowwide_handheld_b.yaml \
+    feature_cfg:=features/xfeat.yaml \
+    seq_name:=handheldB01_xfeat rviz:=true
+
+rosbag play --clock --queue=1000000 -d 2 handheld-B-01_fastlivo.bag
+```
+
+`narrowwide_handheld_b.yaml` uses `img_point_cov: 1000` and `outlier_threshold: 300` instead of the FAST-LIVO2 defaults (100 and 1000).
+
 To run another method, change `feature_cfg`.
 Start a fresh `roscore` for every run, since parameters of the previous feature config would remain.
 
 ### Evaluation
 
-The estimated trajectory is written in TUM format to `Log/cave2/cave2_xfeat.txt`.
+The estimated trajectory is written in TUM format to `Log/<dir>/<seq_name>.txt`, e.g. `Log/cave2/cave2_xfeat.txt`.
 Compare it with the ground truth of the dataset in TUM format (here `cave02_gt.tum`), for example with [evo](https://github.com/MichaelGrupp/evo):
 
 ```bash
