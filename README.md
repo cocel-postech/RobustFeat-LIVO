@@ -8,7 +8,7 @@
 
 <div align="center">
     <img src="assets/demo.gif" width =80% >
-    <p><i>NarrowWide Handheld-B-01, 188–228 s (×2): FAST-LIVO2 diverges in the stairwell, while the XFeat variant stays on the ground truth. Middle: over- and under-exposed pixels.</i></p>
+    <p><i>NarrowWide Tracked-01 (×2), same configuration for all methods: in a narrow corridor, FAST-LIVO2 and FAST-LIVO2 (LIO-only) diverge while the XFeat variant follows the ground truth.</i></p>
 </div>
 
 
@@ -82,6 +82,7 @@ The model paths in `config/features/*.yaml` are relative to the package root.
 |---|---|---|---|
 | [SubT-MRS](https://superodometry.com/datasets) | Cave01 | `subtmrs/subtmrs_cave01.yaml` | `subtmrs/camera_subtmrs_cave.yaml` |
 | [SubT-MRS](https://superodometry.com/datasets) | Cave02 | `subtmrs/subtmrs_cave02.yaml` | `subtmrs/camera_subtmrs_cave.yaml` |
+| [NarrowWide](https://github.com/cocel-postech/NarrowWide) | Tracked-01 | `narrowwide/narrowwide_tracked.yaml` | `narrowwide/camera_narrowwide_tracked.yaml` |
 | [NarrowWide](https://github.com/cocel-postech/NarrowWide) | Handheld-B-01 | `narrowwide/narrowwide_handheld_b.yaml` | `narrowwide/camera_narrowwide_handheld_b.yaml` |
 
 All paths are relative to `config/`.
@@ -104,28 +105,31 @@ rosbag play --clock --queue=1000000 -d 2 cave02.bag
 
 ### NarrowWide
 
-The bags store the camera as 1280x1024 JPEG (`/camera/image_color/compressed`), while the calibration is given for half resolution.
-Convert each bag once; the script decodes the images, resizes them to 640x512 and copies the LiDAR and IMU messages unchanged:
+The bags store the camera as JPEG (`/camera/image_color/compressed`), while the calibration is given for half resolution.
+Convert each bag once; the script decodes the images, resizes them by 0.5 and copies the LiDAR and IMU messages unchanged.
+For Tracked-01, the last argument `2` also keeps every second image (30 Hz to 15 Hz):
 
 ```bash
-python3 scripts/prepare_narrowwide_handheld_b.py handheld-B-01.bag handheld-B-01_fastlivo.bag
+python3 scripts/prepare_narrowwide_handheld_b.py tracked-01.bag tracked-01_fastlivo.bag 2
 ```
 
 Then run on the converted bag:
 
 ```bash
-mkdir -p Log/handheldB01
+mkdir -p Log/tracked01
 
 roslaunch fast_livo mapping.launch \
-    dataset_cfg:=narrowwide/narrowwide_handheld_b.yaml \
-    camera_cfg:=narrowwide/camera_narrowwide_handheld_b.yaml \
+    dataset_cfg:=narrowwide/narrowwide_tracked.yaml \
+    camera_cfg:=narrowwide/camera_narrowwide_tracked.yaml \
     feature_cfg:=features/xfeat.yaml \
-    seq_name:=handheldB01_xfeat rviz:=true
+    seq_name:=tracked01_xfeat rviz:=true
 
-rosbag play --clock --queue=1000000 -d 2 handheld-B-01_fastlivo.bag
+rosbag play --clock --queue=1000000 -d 2 tracked-01_fastlivo.bag
 ```
 
-`narrowwide_handheld_b.yaml` uses `img_point_cov: 1000` and `outlier_threshold: 300` instead of the FAST-LIVO2 defaults (100 and 1000).
+`narrowwide_tracked.yaml` uses `img_point_cov: 10000` and `outlier_threshold: 500` instead of the FAST-LIVO2 defaults (100 and 1000). Its LiDAR, IMU and voxel map values follow GenZ-LIO (`mid70_tracked_01.yaml`).
+
+For Handheld-B-01, convert without the last argument (`python3 scripts/prepare_narrowwide_handheld_b.py handheld-B-01.bag handheld-B-01_fastlivo.bag`) and use `narrowwide/narrowwide_handheld_b.yaml` and `narrowwide/camera_narrowwide_handheld_b.yaml` (`img_point_cov: 1000`, `outlier_threshold: 300`).
 
 To run another method, change `feature_cfg`.
 Start a fresh `roscore` for every run, since parameters of the previous feature config would remain.

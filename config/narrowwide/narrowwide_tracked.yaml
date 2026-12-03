@@ -1,0 +1,86 @@
+# NarrowWide Tracked (FLIR PackBot: Livox MID-70 + VectorNav VN-100 + FLIR Blackfly S)
+# LiDAR / IMU values follow GenZ-LIO ros/config/experiments/narrowwide/mid70_tracked_01.yaml
+common:
+  img_topic: "/camera/image_color"           # decoded and resized to 800x550 (scripts/prepare_narrowwide_handheld_b.py)
+  lid_topic: "/livox/lidar"
+  imu_topic: "/vectornav/IMU"
+  img_en: 1
+  lidar_en: 1
+  ros_driver_bug_fix: false
+
+extrin_calib: # lidar -> IMU and lidar -> camera from the dataset calibration (calibration/tracked.txt)
+  extrinsic_T: [-0.017062, -0.003617, -0.019032]
+  extrinsic_R: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+  Rcl: [0.0107912, -0.999941, 0.00146564,
+        -0.00158219, -0.0014828, -0.999998,
+        0.999941, 0.0107889, -0.0015981]
+  Pcl: [0.00859125, 0.0241531, -0.141788]
+
+time_offset:
+  imu_time_offset: 0.0
+  img_time_offset: 0.0      # not given by the dataset: to be checked
+  exposure_time_init: 0.0
+
+preprocess:
+  point_filter_num: 1       # GenZ-LIO point_filter_num
+  filter_size_surf: 0.25    # GenZ-LIO down_sample_size
+  lidar_type: 1             # Livox MID-70 (CustomMsg)
+  scan_line: 4
+  blind: 0.1                # GenZ-LIO blind_min
+
+vio:
+  max_iterations: 5
+  outlier_threshold: 500
+  img_point_cov: 10000
+  patch_size: 8
+  patch_pyrimid_level: 4
+  normal_en: true
+  raycast_en: false
+  inverse_composition_en: false
+  exposure_estimate_en: true
+  inv_expo_cov: 0.1
+
+imu:                        # GenZ-LIO noise values
+  imu_en: true
+  imu_int_frame: 30
+  acc_cov: 0.01
+  gyr_cov: 5.0e-05
+  b_acc_cov: 1.0e-06
+  b_gyr_cov: 1.0e-06
+
+lio:                        # GenZ-LIO voxel map values
+  max_iterations: 4         # max_iteration
+  dept_err: 0.02            # ranging_cov
+  beam_err: 0.05            # angle_cov
+  min_eigen_value: 0.001    # planar_threshold
+  sigma_num: 3.0            # sigma_num
+  voxel_size: 0.5           # voxel_size
+  max_layer: 3              # max_layer
+  max_points_num: 100       # max_points_size
+  layer_init_num: [5, 5, 5, 5, 5]   # layer_point_size
+
+local_map:
+  map_sliding_en: false
+  half_map_size: 100
+  sliding_thresh: 8
+
+uav:
+  imu_rate_odom: false
+  gravity_align_en: false
+
+publish:
+  dense_map_en: true
+  pub_effect_point_en: false
+  pub_plane_en: false
+  pub_scan_num: 1
+  blind_rgb_points: 0.0
+
+evo:
+  seq_name: "tracked01"
+  pose_output_en: true
+
+pcd_save:
+  pcd_save_en: false
+  colmap_output_en: false
+  filter_size_pcd: 0.15
+  interval: -1
